@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.9 — 2026-12-06
+
+- Usage panel (phones ≤ 640 px): constrain `.pu` and `.pu-body` grid tracks to `minmax(0, 1fr)` and shrink `<select>` reliably on WebKit (`width: 0; flex: 1 1 0`), fixing horizontal overflow where the toolbar, range pills, filters and KPI cards spilled past the right edge of the CH Web new-session card.
+- CH Web new-session panel: clip horizontal overflow on `.pf-home`, keep mobile toolbar action buttons (`↻` / `×`) pinned on the same row as a scrollable tab strip, and cap long Models / Harness / Quota lists with internal scrolling.
+- Settings page: allow horizontal scrolling on wide model / Harness tables on small screens instead of overflowing the card.
+
 ## 1.2.8 — 2026-11-27
 
 - CH Web: the opaque sidebar colour added in 1.2.7 used `[class$="_frame"]`, which also matched every other CSS Modules `<hash>_frame` element — the transcript scroller, turn rail, image thumbnails, document frames — so the conversation area turned sidebar-coloured and no longer matched the composer area below it or the header above it. It now targets only the AppFrame (`[data-cx-region="app"]`), and leaves the frame transparent when a CH Web wallpaper is set.
