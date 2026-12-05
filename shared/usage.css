@@ -4,6 +4,7 @@
 
 .pu {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   color: var(--pf-fg);
 }
@@ -58,10 +59,12 @@
   border: 1px solid var(--pf-card-border);
   background: var(--pf-card);
   color: var(--pf-fg);
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .pu-icon {
+  flex: none;
   display: grid;
   place-items: center;
   width: 28px;
@@ -85,6 +88,7 @@
 
 .pu-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -231,6 +235,7 @@
 /* models */
 .pu-models {
   gap: 2px;
+  overflow-x: auto;
 }
 
 .pu-mrow {
@@ -304,8 +309,16 @@
 
 .pu-qcard__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.pu-qcard__head strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pu-tag {
@@ -440,6 +453,21 @@
 @media (max-width: 640px) {
   .pu-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pu-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pu-pills--range {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pu-pills--range::-webkit-scrollbar {
+    display: none;
   }
 }
 

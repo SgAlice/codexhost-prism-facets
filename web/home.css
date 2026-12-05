@@ -6,10 +6,15 @@
   all: initial;
   display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .pf-home {
   box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   margin: 0 auto 8px;
   padding: 16px 18px 12px;
   border-radius: 18px;
@@ -65,7 +70,34 @@
   font-size: 12.5px;
 }
 
+/* One column that never grows past the panel: without it the implicit grid
+   track widens to the min-content of the widest row (range pills, model
+   table) and the content spills out on the right on narrow screens. */
+.pu--home,
+.pu--home .pu-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Long lists (many models / Harnesses / quota accounts) scroll inside the
+   panel, so the tabs, greeting and composer always stay reachable. The full,
+   unclipped tables remain in the settings page. */
+.pu--home .pu-models,
+.pu--home .pu-quota {
+  max-height: clamp(180px, 42vh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.pu--home .pu-models > .pu-mrow--head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--pf-card);
+}
+
 .pu-close {
+  flex: none;
   display: grid;
   place-items: center;
   width: 26px;
@@ -98,12 +130,28 @@
   }
 
   .pu--home .pu-toolbar {
-    gap: 6px;
+    gap: 6px 4px;
+  }
+
+  .pu--home .pu-toolbar > .pu-pills {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pu--home .pu-toolbar > .pu-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pu--home .pu-toolbar > .pu-spacer {
+    display: none;
   }
 
   .pu--home .pu-pills button {
-    padding: 4px 8px;
-    font-size: 12.5px;
+    padding: 4px 6px;
+    font-size: 12px;
   }
 
   .pu--home .pu-icon,
@@ -114,11 +162,26 @@
 
   .pu--home .pu-filters {
     gap: 6px;
+    width: 100%;
+  }
+
+  .pu--home .pu-filters,
+  .pu--home .pu-pills--range {
+    min-width: 0;
   }
 
   .pu--home .pu-pills--range {
+    display: flex;
     flex: 1 1 100%;
+    width: 100%;
     justify-content: space-between;
+  }
+
+  .pu--home .pu-pills--range button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 4px 2px;
+    text-align: center;
   }
 
   .pu--home .pu-filters > .pu-spacer {
@@ -127,10 +190,12 @@
 
   .pu--home .pu-select {
     flex: 1 1 0;
+    width: 0;
     min-width: 0;
-    max-width: none;
+    max-width: 100%;
     padding: 4px 6px;
     font-size: 12px;
+    overflow: hidden;
   }
 
   .pu--home .pu-body {
@@ -181,6 +246,11 @@
   .pu--home .pu-qcard {
     padding: 10px;
     gap: 8px;
+  }
+
+  .pu--home .pu-models,
+  .pu--home .pu-quota {
+    max-height: clamp(140px, 30vh, 260px);
   }
 }
 
