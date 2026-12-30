@@ -324,6 +324,10 @@ html[data-cx-ext-prism-facets-on] body[data-ds-dark-theme] {
   --dsw-alias-menu-group-header-fill: var(--pf-menu) !important;
   --dsw-specific-selector: var(--pf-secondary) !important;
   --dsw-specific-sidebar-fill: var(--pf-sidebar) !important;
+  --dsw-specific-sidebar-text-primary: var(--pf-fg) !important;
+  --dsw-specific-sidebar-text-selected: var(--pf-fg) !important;
+  --dsw-specific-sidebar-text-secondary: var(--pf-fg2) !important;
+  --dsw-specific-sidebar-text-muted: color-mix(in srgb, var(--pf-fg) 50%, transparent) !important;
   --dsw-specific-sidebar-nav-item-active: color-mix(in srgb, var(--pf-fg) 8%, var(--pf-sidebar)) !important;
   --dsw-specific-sidebar-nav-item-active-accent: color-mix(in srgb, var(--pf-accent) 16%, var(--pf-sidebar)) !important;
   --dsw-specific-sidebar-nav-item-hover: color-mix(in srgb, var(--pf-fg) 5%, var(--pf-sidebar)) !important;
@@ -334,18 +338,18 @@ html[data-cx-ext-prism-facets-on] body[data-ds-dark-theme] {
   background-color: var(--pf-bg) !important;
 }
 
-html[data-cx-ext-prism-facets-on][data-cx-ext-prism-facets-s-dark] body :is([class*="_root"], [class*="_sessionRow"], [class*="_searchResultRow"]),
-html[data-cx-ext-prism-facets-on][data-cx-ext-prism-facets-s-light] body :is([class*="_root"], [class*="_sessionRow"], [class*="_searchResultRow"]) {
+html[data-cx-ext-prism-facets-on][data-cx-ext-prism-facets-s-dark] [data-cx-region="sidebar"],
+html[data-cx-ext-prism-facets-on][data-cx-ext-prism-facets-s-light] [data-cx-region="sidebar"] {
   --ch-sidebar-text-primary: var(--pf-fg) !important;
   --ch-sidebar-text-muted: color-mix(in srgb, var(--pf-fg) 50%, transparent) !important;
 }
-html[data-cx-ext-prism-facets-on] body:not([data-codexhost-wallpaper]) :is([data-cx-region="app"], [class*="_frame"]:has(> [class*="_centerCol"])) {
+html[data-cx-ext-prism-facets-on] body:not([data-codexhost-wallpaper]) [data-cx-region="app"] {
   background: var(--pf-sidebar) !important;
 }
-html[data-cx-ext-prism-facets-on][data-platform="darwin"] body :is([class$="_newSession"], [class*="_newSession "]) {
+html[data-cx-ext-prism-facets-on][data-platform="darwin"] [data-cx-region="sidebar"] button:is([class$="_newSession"], [class*="_newSession "]) {
   background: color-mix(in srgb, var(--pf-fg) 8%, var(--pf-sidebar)) !important;
 }
-html[data-cx-ext-prism-facets-on][data-platform="darwin"] body :is([class$="_newSession"], [class*="_newSession "]):hover {
+html[data-cx-ext-prism-facets-on][data-platform="darwin"] [data-cx-region="sidebar"] button:is([class$="_newSession"], [class*="_newSession "]):hover {
   background: color-mix(in srgb, var(--pf-fg) 12%, var(--pf-sidebar)) !important;
 }
 
@@ -456,5 +460,4 @@ html[data-cx-ext-prism-facets-on][data-cx-ext-prism-facets-glass] :is([role="men
   -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 
-html[data-cx-ext-prism-facets-on] ::selection { background: var(--pf-selection); }
-html[data-cx-ext-prism-facets-on] ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--pf-fg) 28%, transparent); }
+html[data-cx-ext-prism-facets-on] body::selection { background: var(--pf-selection); }

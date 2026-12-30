@@ -208,9 +208,20 @@ ${on}${m("s-light")}:is(${ambLevels}) body::before {
 `);
 
   // 9. Selection & scrollbars.
-  out.push(`${on} ::selection { background: var(--pf-selection); }
+  if (host === "desktop") {
+    out.push(`${on} ::selection { background: var(--pf-selection); }
 ${on} ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--pf-fg) 28%, transparent); }
 `);
+  } else {
+    // CH Web's scrollbar.css already binds ::-webkit-scrollbar-thumb:hover to
+    // --dsw-alias-scrollbar-hover-l1/l2 (mapped in webMapping below), so a
+    // universal descendant ::-webkit-scrollbar-thumb:hover rule is redundant
+    // and places a rule in Blink's universal selector bucket on every style
+    // recalc. Scoping ::selection to body avoids the universal bucket as well
+    // (Chromium 134+ inherits highlight styles down from body::selection).
+    out.push(`${on} body::selection { background: var(--pf-selection); }
+`);
+  }
 
   return out.join("\n");
 }
@@ -426,6 +437,10 @@ ${decl([
   ["--dsw-alias-menu-group-header-fill", "var(--pf-menu)"],
   ["--dsw-specific-selector", "var(--pf-secondary)"],
   ["--dsw-specific-sidebar-fill", "var(--pf-sidebar)"],
+  ["--dsw-specific-sidebar-text-primary", "var(--pf-fg)"],
+  ["--dsw-specific-sidebar-text-selected", "var(--pf-fg)"],
+  ["--dsw-specific-sidebar-text-secondary", "var(--pf-fg2)"],
+  ["--dsw-specific-sidebar-text-muted", "color-mix(in srgb, var(--pf-fg) 50%, transparent)"],
   ["--dsw-specific-sidebar-nav-item-active", "color-mix(in srgb, var(--pf-fg) 8%, var(--pf-sidebar))"],
   ["--dsw-specific-sidebar-nav-item-active-accent", "color-mix(in srgb, var(--pf-accent) 16%, var(--pf-sidebar))"],
   ["--dsw-specific-sidebar-nav-item-hover", "color-mix(in srgb, var(--pf-fg) 5%, var(--pf-sidebar))"],
@@ -458,18 +473,21 @@ function noiseTile(level) {
 }
 
 function webSidebarText(on, m) {
-  const sel = (scheme) =>
-    `${on}${m(`s-${scheme}`)} body :is([class*="_root"], [class*="_sessionRow"], [class*="_searchResultRow"])`;
+  // Keep --ch-sidebar-text-* overridden on the sidebar root itself (in addition
+  // to --dsw-specific-sidebar-text-* on body) for compatibility with older CH
+  // Web builds that defined those variables directly on SidebarRoot.root.
+  // Because custom properties inherit, targeting [data-cx-region="sidebar"]
+  // reaches every sidebar row without universal [class*="_root"] scanning.
+  const sel = (scheme) => `${on}${m(`s-${scheme}`)} [data-cx-region="sidebar"]`;
   // On the macOS app shell the AppFrame paints only a 40-50 % tint over the
   // window's native vibrancy, which follows the OS appearance rather than CH
   // Web's theme. Paint the frame with the opaque palette sidebar so the
   // background and the text above always come from the same palette.
-  // CSS Modules names are "<hash>_frame", and many unrelated modules have a
-  // "_frame" class (transcript scroller, turn rail, image thumbnails, document
-  // frames …), so target the AppFrame through the region marker codexhost puts
-  // on it (or, failing that, the grid that holds the centre column). With a
-  // wallpaper CH Web makes the frame transparent on purpose — leave it alone.
-  const frame = `${on} body:not([data-codexhost-wallpaper]) :is([data-cx-region="app"], [class*="_frame"]:has(> [class*="_centerCol"]))`;
+  // Target AppFrame strictly via [data-cx-region="app"] — avoiding a universal
+  // [class*="_frame"]:has(> [class*="_centerCol"]) fallback that forces Blink
+  // to track :has() invalidations across every virtualized chat mutation.
+  // With a wallpaper CH Web makes the frame transparent on purpose — leave it alone.
+  const frame = `${on} body:not([data-codexhost-wallpaper]) [data-cx-region="app"]`;
   return `${sel("dark")},
 ${sel("light")} {
   --ch-sidebar-text-primary: var(--pf-fg) !important;
@@ -478,10 +496,10 @@ ${sel("light")} {
 ${frame} {
   background: var(--pf-sidebar) !important;
 }
-${on}[data-platform="darwin"] body :is([class$="_newSession"], [class*="_newSession "]) {
+${on}[data-platform="darwin"] [data-cx-region="sidebar"] button:is([class$="_newSession"], [class*="_newSession "]) {
   background: color-mix(in srgb, var(--pf-fg) 8%, var(--pf-sidebar)) !important;
 }
-${on}[data-platform="darwin"] body :is([class$="_newSession"], [class*="_newSession "]):hover {
+${on}[data-platform="darwin"] [data-cx-region="sidebar"] button:is([class$="_newSession"], [class*="_newSession "]):hover {
   background: color-mix(in srgb, var(--pf-fg) 12%, var(--pf-sidebar)) !important;
 }
 `;
