@@ -36,8 +36,11 @@ function hostScheme(doc, win) {
  * on the stable "_<local>" suffix. Returns the .stack element or null.
  */
 function findHeroStack(doc) {
+  const hero = doc.querySelector('[data-phase="hero"], [data-content-phase="hero"]');
+  if (!hero && doc.querySelector("[data-phase], [data-content-phase]")) return null;
+  const scope = hero ?? doc;
   const anchor =
-    doc.querySelector('[class*="_fishHitbox"]') ?? doc.querySelector('[class*="_titleGroup"]');
+    scope.querySelector('[class*="_fishHitbox"]') ?? scope.querySelector('[class*="_titleGroup"]');
   const headline = anchor?.closest('[class*="_headline"]');
   return headline?.parentElement ?? null;
 }
@@ -115,9 +118,56 @@ export async function activate(api) {
     if (home) applyVars(home.root, paletteVars(effectivePaletteId(settings, hostScheme(doc, win)), settings.accent));
   };
 
+  // The hero mounts/unmounts as sessions change; only observe the DOM while
+  // homeStats is enabled, and ignore mutations inside active conversation panes
+  // so virtualized chat scrolling triggers zero rAF/querySelector work.
+  let frame = 0;
+  let observingDom = false;
+  const schedule = () => {
+    if (!settings.homeStats || frame) return;
+    frame = win.requestAnimationFrame(() => {
+      frame = 0;
+      syncHome();
+    });
+  };
+  const onDomMutation = (records) => {
+    if (!settings.homeStats || frame) return;
+    if (home) {
+      if (!home.mount.container.isConnected) schedule();
+      return;
+    }
+    for (const record of records) {
+      const target = record.target;
+      const el = target?.nodeType === 1 ? target : target?.parentElement;
+      if (!el?.closest?.('[data-phase="active"]')) {
+        schedule();
+        return;
+      }
+    }
+  };
+  const domObserver =
+    typeof MutationObserver === "function" && doc.body ? new MutationObserver(onDomMutation) : null;
+  const syncDomObserver = () => {
+    if (!domObserver || !doc.body) return;
+    if (settings.homeStats) {
+      if (!observingDom) {
+        domObserver.observe(doc.body, { childList: true, subtree: true });
+        observingDom = true;
+      }
+    } else if (observingDom) {
+      domObserver.disconnect();
+      observingDom = false;
+      if (frame) {
+        win.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    }
+  };
+
   const applyAll = () => {
     applyMarkers();
     syncHome();
+    syncDomObserver();
   };
 
   try {
@@ -132,19 +182,6 @@ export async function activate(api) {
     settings = normalizeSettings(values);
     applyAll();
   });
-
-  // The hero mounts/unmounts as sessions change; re-check once per frame.
-  let frame = 0;
-  const schedule = () => {
-    if (frame) return;
-    frame = win.requestAnimationFrame(() => {
-      frame = 0;
-      syncHome();
-    });
-  };
-  const domObserver =
-    typeof MutationObserver === "function" && doc.body ? new MutationObserver(schedule) : null;
-  domObserver?.observe(doc.body, { childList: true, subtree: true });
 
   // Host light/dark switch and UI language.
   const attrObserver =
@@ -176,8 +213,12 @@ export async function activate(api) {
   const cleanup = () => {
     stopStorage();
     domObserver?.disconnect();
+    observingDom = false;
     attrObserver?.disconnect();
-    if (frame) win.cancelAnimationFrame(frame);
+    if (frame) {
+      win.cancelAnimationFrame(frame);
+      frame = 0;
+    }
     media?.removeEventListener?.("change", onMedia);
     dropHome();
     if (!api.signal.aborted) {
